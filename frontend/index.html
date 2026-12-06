@@ -539,24 +539,112 @@
 
 
 
-        <!-- DEPENDENCY GRAPH -->
-        <section class="page placeholder-page" id="graph">
+  
+<!-- DEPENDENCY GRAPH -->
+<section class="page" id="graph">
 
-            <div class="placeholder-content">
+    <div class="graph-header">
+        <div>
+            <p class="eyebrow">CODEBASE VISUALIZATION</p>
+            <h1>Dependency Graph</h1>
+            <p>Explore how your Python files are connected.</p>
+        </div>
 
-                <div class="placeholder-icon">⌘</div>
+        <div class="graph-actions">
+            <button class="secondary-button" id="refresh-graph">
+                ↻ Refresh
+            </button>
+            <button class="primary-button" id="fit-graph">
+                Fit View
+            </button>
+        </div>
+    </div>
 
-                <h1>Dependency Graph</h1>
+    <!-- GRAPH STATISTICS -->
+    <div class="graph-stats">
 
-                <p>
-                    Discover how your project files connect with each other.
-                </p>
+        <div class="graph-stat-card">
+            <span>Total Files</span>
+            <strong id="graph-node-count">0</strong>
+        </div>
 
-                <span class="coming-soon">MODULE UNDER DEVELOPMENT</span>
+        <div class="graph-stat-card">
+            <span>Connections</span>
+            <strong id="graph-edge-count">0</strong>
+        </div>
+
+        <div class="graph-stat-card">
+            <span>Isolated Files</span>
+            <strong id="graph-isolated-count">0</strong>
+        </div>
+
+    </div>
+
+    <!-- GRAPH WORKSPACE -->
+    <div class="graph-workspace">
+
+        <div class="graph-canvas-panel">
+
+            <div class="graph-panel-header">
+                <div>
+                    <h3>Project Structure</h3>
+                    <span id="graph-project-name">No project scanned</span>
+                </div>
+
+                <span class="graph-live-status" id="graph-status">
+                    Waiting for scan
+                </span>
+            </div>
+
+            <div class="graph-canvas" id="graph-canvas">
+
+                <div class="graph-empty" id="graph-empty">
+                    <div class="placeholder-icon">⌘</div>
+                    <h3>No graph available</h3>
+                    <p>Scan a Python project in Code Explorer to visualize its dependencies.</p>
+                    <button class="primary-button" data-page="explorer">
+                        Open Code Explorer →
+                    </button>
+                </div>
+
+                <svg id="dependency-svg"
+                     class="dependency-svg"
+                     role="img"
+                     aria-label="Python file dependency graph">
+                </svg>
 
             </div>
 
-        </section>
+            <div class="graph-legend">
+                <span><i class="legend-node"></i> Python file</span>
+                <span><i class="legend-line"></i> Import relationship</span>
+            </div>
+
+        </div>
+
+        <!-- SELECTED FILE DETAILS -->
+        <aside class="graph-details-panel">
+
+            <div class="graph-panel-header">
+                <h3>File Details</h3>
+            </div>
+
+            <div id="graph-file-details" class="graph-file-details">
+
+                <div class="explorer-empty">
+                    <span>⌘</span>
+                    <p>No file selected</p>
+                    <small>Select a node to inspect its details.</small>
+                </div>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+</section>
+
 
 
         <!-- AI ASSISTANT -->
