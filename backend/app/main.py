@@ -12,8 +12,9 @@ FRONTEND_DIR = BASE_DIR / "frontend"
 HOST = "127.0.0.1"
 PORT = 8000
 
-# Currently selected project
+# Currently selected project and its latest scan
 CURRENT_PROJECT = None
+CURRENT_SCAN = None
 
 logging.basicConfig(level=logging.INFO)
 
@@ -50,6 +51,7 @@ class CodeAtlasHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
 
+        # Backend health check
         if self.path == "/api/health":
 
             self.send_json(200, {
@@ -59,6 +61,23 @@ class CodeAtlasHandler(SimpleHTTPRequestHandler):
             })
             return
 
+        # Dependency Graph API
+        if self.path == "/api/dependency-graph":
+
+            if not CURRENT_SCAN:
+                self.send_json(400, {
+                    "success": False,
+                    "error": "Scan a project first."
+                })
+                return
+
+            self.send_json(200, {
+                "success": True,
+                "graph": CURRENT_SCAN["dependency_graph"]
+            })
+            return
+
+        # Static frontend files
         if self.path.startswith("/static/"):
             self.path = self.path[len("/static"):]
 
@@ -66,8 +85,9 @@ class CodeAtlasHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
 
-        global CURRENT_PROJECT
+        global CURRENT_PROJECT, CURRENT_SCAN
 
+        # PROJECT SCAN
         if self.path == "/api/scan":
 
             try:
@@ -78,7 +98,9 @@ class CodeAtlasHandler(SimpleHTTPRequestHandler):
                     raise ValueError("Please provide a project folder path.")
 
                 result = scan_project(folder_path)
+
                 CURRENT_PROJECT = result["project_path"]
+                CURRENT_SCAN = result
 
                 self.send_json(200, {
                     "success": True,
@@ -93,6 +115,7 @@ class CodeAtlasHandler(SimpleHTTPRequestHandler):
 
             return
 
+        # OPEN FILE
         if self.path == "/api/open-file":
 
             try:
@@ -126,13 +149,6 @@ class CodeAtlasHandler(SimpleHTTPRequestHandler):
                 })
 
             return
-
-        self.send_json(404, {
-            "success": False,
-            "error": "API endpoint not found."
-        })
-
-
 
         # PROJECT-WIDE SEARCH
         if self.path == "/api/search":
@@ -206,6 +222,12 @@ class CodeAtlasHandler(SimpleHTTPRequestHandler):
 
             return
 
+        # UNKNOWN API
+        self.send_json(404, {
+            "success": False,
+            "error": "API endpoint not found."
+        })
+
 
 def start_server():
 
@@ -220,6 +242,8 @@ def start_server():
     print(f"Dashboard: http://{HOST}:{PORT}")
     print(f"API:       http://{HOST}:{PORT}/api/health")
     print("Code Explorer API: READY")
+    print("Dependency Graph API: READY")
+    print("Project Search API: READY")
     print("Status: ONLINE")
     print("Press CTRL+C to stop.")
     print("=" * 45)
